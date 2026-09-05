@@ -45,33 +45,48 @@ document.addEventListener('DOMContentLoaded', () => {
 // Обработка формы заказа
 async function handleOrderSubmit(e) {
   e.preventDefault();
+
   const form = e.target;
   const formData = new FormData(form);
 
-  // Добавляем данные
+  // Добавляем данные заказа
   const quantity = document.querySelector('.quantity')?.textContent || '1';
   const total = document.getElementById('totalPrice')?.textContent || 'Не указана';
+
   formData.append('Количество', quantity);
   formData.append('ИТОГО', total);
+
+  // Настройки FormSubmit
+  formData.append('_subject', 'Клиент SMOKODE — новый заказ');
+  formData.append('_template', 'table');
+  formData.append('_captcha', 'false');
+  formData.append('_url', window.location.href);
 
   // Сразу закрываем корзину
   toggleCart();
 
   try {
-    const response = await fetch('/sendmail.php', {
+    const response = await fetch('https://formsubmit.co/ajax/smokode@mail.ru', {
       method: 'POST',
       body: formData,
-      headers: { 'Accept': 'application/json' }
+      headers: {
+        'Accept': 'application/json'
+      }
     });
 
     if (response.ok) {
-      // Показываем модальное окно сразу
+      // Показываем твоё стандартное окно
       showSuccessModal();
+
+      // Очищаем форму
       form.reset();
+
     } else {
       alert('Ошибка отправки. Позвоните: +7 (999) 637-07-85');
     }
+
   } catch (err) {
+    console.error('Ошибка отправки:', err);
     alert('Сеть недоступна. Позвоните: +7 (999) 637-07-85');
   }
 }
